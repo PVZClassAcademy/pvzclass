@@ -99,7 +99,7 @@ void PVZ::InitPVZNoLock(DWORD pid)
 
 const char* PVZ::PVZutil::__get_Version()
 {
-	return "3.1.260825";
+	return "3.2.261201";
 }
 
 PVZVersion::PVZVersion PVZ::PVZutil::__get_GameVersion()

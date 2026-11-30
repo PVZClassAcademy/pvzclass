@@ -1,4 +1,5 @@
 # 目录
+- [3.2](#3.2)
 - [3.1](#3.1)
 - [3.0](#3.0)
 - [2.7.1](#2.7.1)
@@ -26,6 +27,43 @@
 - [1.15.1](#1.15.1（2023/11/22）)
 - [1.15.0](#1.15.0（2023/10/27）)
 - [1.14.3](#1.14.3（2023/10/22）)
+
+## 3.2
+
+### 新增内容
+
+- `IntList` 及其成员使用的类 `TodAllocator`。
+- `SaveGameContext::SaveDataIDList()`，用于对整数链表进行存读档。
+- `Extensions.h` 新增若干拓展功能。
+- `PVZ::Board::FadeOutLevel()`。
+- `PVZ::Challenge` 新增一系列成员函数。
+- 大量新事件，其中包括从「车库狭路危机」引入的事件。
+- `Global.hpp` 新增若干全局选项。
+- `PVZ::TooltipWidget` 及其相关的事件。
+- 将数值转换为 `PVZString` 的多个函数。
+- `StringStringMap`，用于存储字符串到字符串的键值对。
+- `PVZ::HitResult`。
+- `PVZ::Board::NewPlant()`，用于无特效生成植物。
+- `IntVector`，存放 Int 数据的动态数组。
+
+### 改动内容
+
+- `PlayerInfo` 现在是 `SaveData` 类的定义类名，原 `SaveData` 变为别名。
+- 整理了多个与动画相关的类的位置。
+- `AutoCollect()` 现在只会对过关时会自动拾取的物品进行自动拾取。
+- `AsmInit()` 不再为传送门进行代码注入，因此多个基于 pvzclass 的项目不再会在调用 `AsmInit()` 时互相干扰。
+- 简化了 `AsmBuilder` 的跳转表，从而大幅降低编译产物的大小。
+
+### 修复漏洞
+
+- 修复 `QuitPVZ()` 部分处理不正确的漏洞。
+- 修复 `PVZ::Coin::Id` 的偏移不正确的漏洞。
+- 修复 `PVZ::GameSelector::SetMemSize()` 会导致崩溃的漏洞。
+- 修复 `Creator:CreatePortal()` 生成两对传送门时，传送门图层不会正确随行数改变的漏洞。
+
+### 兼容性
+
+兼容 3.1 版本。
 
 ## 3.1
 
