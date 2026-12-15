@@ -94,6 +94,7 @@ int PVZ::IntVector::operator[](int index)
 {
 	return PVZ::Memory::Execute(AsmBuilder()
 		.mov_reg_imm(REG_EBX, PVZ::Memory::Variable)
+		.mov_reg_imm(REG_EDI, index)
 		.mov_reg_imm(REG_ESI, this->GetBaseAddress())
 		.invoke(0x541960)
 		.mov_mem_reg(PVZ::Memory::Variable, REG_EAX)
