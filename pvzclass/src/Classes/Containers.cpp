@@ -1,15 +1,5 @@
 #include "Classes/Containers.hpp"
 
-uint32_t PVZ::IntListNode::GetBaseAddress()
-{
-    return this->BaseAddress;
-}
-
-uint32_t PVZ::IntList::GetBaseAddress()
-{
-    return this->BaseAddress;
-}
-
 void PVZ::IntList::AddHead(int val)
 {
 	PVZ::Memory::Execute(AsmBuilder()

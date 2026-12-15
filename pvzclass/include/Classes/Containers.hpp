@@ -10,7 +10,6 @@ namespace PVZ
 	{
 	public:
 		IntListNode(uint32_t address) : BaseClass(address) {};
-		uint32_t GetBaseAddress();
 		/// @brief 当前节点存储的值
 		INT_SIMPLE_PROPERTY(Value, 0);
 		/// @brief 当前节点存储的值（视为无符号整数）
@@ -26,7 +25,6 @@ namespace PVZ
 	{
 	public:
 		IntList(uint32_t address) : BaseClass(address) {};
-		uint32_t GetBaseAddress();
 		/// @brief 头节点
 		T_SIMPLE_PROPERTY(IntListNode, Head, 0);
 		/// @brief 尾节点
