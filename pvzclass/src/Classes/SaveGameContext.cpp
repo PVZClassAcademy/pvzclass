@@ -61,6 +61,19 @@ void PVZ::SaveGameContext::Write(char* buf, int buflen)
 	);
 }
 
+int PVZ::SaveGameContext::SyncInt(int value)
+{
+	return PVZ::Memory::Execute(AsmBuilder()
+		.push_imm32(value)
+		.mov_reg_reg(REG_ESI, REG_ESP)
+		.mov_reg_imm(REG_EAX, GetBaseAddress())
+		.invoke(0x481470)
+		.pop(REG_EAX)
+		.mov_mem_reg(PVZ::Memory::Variable, REG_EAX)
+		.ret()
+	);
+}
+
 void PVZ::SaveGameContext::SyncBytes(uint32_t baseaddress, int size)
 {
 	PVZ::Memory::Execute(AsmBuilder()

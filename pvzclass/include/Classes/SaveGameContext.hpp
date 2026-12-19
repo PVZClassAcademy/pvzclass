@@ -32,6 +32,11 @@ namespace PVZ
 		/// @author Moon404
 		void Write(char* buf, int buflen);
 
+		/// @brief 同步一个四字节整数。
+		/// @param value 写模式下要保存的值，读模式下可传入 0。
+		/// @note 同步属性时需将返回值赋回属性，例如 board.Sun = context.SyncInt(board.Sun);
+		/// @return 写模式下返回原值，读模式下返回读取的值，读取失败时返回 0。
+		[[nodiscard]] int SyncInt(int value);
 		/// @brief 读模式下会从缓冲区中读取指定长度的内容，写入到基址。写模式下会将字节数和基址起的一段字节写入缓冲区中。
 		/// @note 若读取失败，则会读入默认值 0 。
 		/// @param baseaddress 基址
@@ -46,5 +51,24 @@ namespace PVZ
 		/// @param list 待同步的链表
 		/// @param allocator 链表的内存分配器
 		void SyncDataIDList(IntList list, TodAllocator allocator);
+		/// @brief 同步 PVZVector 的元素数量和每个元素的四字节值。
+		/// @param vec 待同步的向量
+		template<typename T>
+		void SyncVector(PVZVector<T> vec)
+		{
+			if (this->Reading)
+			{
+				const int cnt = this->SyncInt(0);
+				vec.resize(cnt);
+				for (int i = 0, ptr = vec.First; i < cnt; i++, ptr += 4)
+					this->SyncBytes(ptr, 4);
+			}
+			else
+			{
+				const int cnt = this->SyncInt(vec.size());
+				for (int i = 0, ptr = vec.First; i < cnt; i++, ptr += 4)
+					this->SyncBytes(ptr, 4);
+			}
+		}
 	};
 }
