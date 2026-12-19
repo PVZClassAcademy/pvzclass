@@ -10,7 +10,6 @@ namespace PVZ
 	{
 	public:
 		IntListNode(uint32_t address) : BaseClass(address) {};
-		uint32_t GetBaseAddress();
 		/// @brief 当前节点存储的值
 		INT_SIMPLE_PROPERTY(Value, 0);
 		/// @brief 当前节点存储的值（视为无符号整数）
@@ -26,7 +25,6 @@ namespace PVZ
 	{
 	public:
 		IntList(uint32_t address) : BaseClass(address) {};
-		uint32_t GetBaseAddress();
 		/// @brief 头节点
 		T_SIMPLE_PROPERTY(IntListNode, Head, 0);
 		/// @brief 尾节点
@@ -45,41 +43,114 @@ namespace PVZ
 		void RemoveAll();
 	};
 
-	/// @brief 存有 int 的 vector 容器
-	class IntVector : public BaseClass
+	/// @brief PVZ 内部每个元素占四字节的 vector。
+	/// @tparam T int32_t、uint32_t 或可由地址构造的 BaseClass 指针包装类。
+	/// @note 包装类只存储对象地址，容器不负责销毁所指对象。
+	template<typename T>
+	class PVZVector : public BaseClass
 	{
+		static_assert(std::is_same_v<T, int32_t> || std::is_same_v<T, uint32_t> ||
+			(std::is_base_of_v<BaseClass, T> && std::is_constructible_v<T, uint32_t>),
+			"PVZVector requires int32_t, uint32_t or a PVZ pointer wrapper");
+
 	public:
-		IntVector(uint32_t address) : BaseClass(address) {};
+		PVZVector(uint32_t address) : BaseClass(address) {}
 		T_READONLY_PROPERTY(uint32_t, First, __get_First, 4);
 		T_READONLY_PROPERTY(uint32_t, Last, __get_Last, 8);
-		/// @brief 创建一个空的 vector
-		static IntVector Make();
-		/// @brief 释放该 vector 在 PVZ 占用的内存空间
-		/// @attention 只有通过 Make 创建的 IntVector 才应该使用该函数销毁。
-		void Free();
+
+		/// @brief 在 PVZ 中创建一个空的 vector。
+		static PVZVector Make()
+		{
+			constexpr uint32_t pointers[3]{};
+			const uint32_t address = Memory::AllocMemoryUnsafe(0, 16);
+			Memory::WriteArrayUnsafe(address + 4, pointers, sizeof(pointers));
+			return PVZVector(address);
+		}
+
+		/// @brief 释放容器在 PVZ 占用的内存空间。
+		/// @attention 只有通过 Make 创建的 PVZVector 才应该使用该函数销毁。
+		void Free()
+		{
+			Memory::Execute(AsmBuilder()
+				.mov_reg_imm(REG_ESI, BaseAddress)
+				.invoke(0x541590)
+				.ret()
+			);
+			Memory::FreeMemory(BaseAddress);
+		}
+
 		/// @brief 判断该 vector 是否为空
 		/// @return 该 vector 是否为空
-		bool is_empty();
+		bool is_empty() { return size() == 0; }
+
 		/// @brief 获取元素数量
-		size_t size();
+		size_t size()
+		{
+			const uint32_t first = First;
+			return first ? (Last - first) / sizeof(uint32_t) : 0;
+		}
+		
 		/// @brief 在末尾添加一个元素
 		/// @param val 添加的元素
-		void push_back(int val);
-		/// @brief 移除末尾的元素
-		void pop_back();
+		void push_back(T val)
+		{
+			if constexpr (std::is_base_of_v<BaseClass, T>)
+				Memory::WriteMemoryUnsafe<uint32_t>(Memory::Variable, val.GetBaseAddress());
+			else
+				Memory::WriteMemoryUnsafe<T>(Memory::Variable, val);
+
+			Memory::Execute(AsmBuilder()
+				.mov_reg_imm(REG_EBX, Memory::Variable)
+				.mov_reg_imm(REG_ESI, BaseAddress)
+				.invoke(0x5415C0)
+				.ret()
+			);
+		}
+
+		void pop_back()
+		{
+			const uint32_t first = First, last = Last;
+			if (first && last > first)
+				Memory::WriteMemoryUnsafe<uint32_t>(BaseAddress + 8, last - 4);
+		}
+
+		/// @brief 直接读取指定元素，不检查上下界。
+		T get(int index)
+		{
+			return T(Memory::ReadMemory<uint32_t>(First + index * sizeof(uint32_t)));
+		}
+
 		/// @brief 获取指定下标的值
 		/// @param 下标
 		/// @note 与重载的 [] 不同，该函数的读取不会检查上下界
 		/// @return 对应的值
-		int get(int index);
-		/// @brief 获取指定下标的值
-		/// @param 下标
-		/// @return 对应的值
-		int operator[](int index);
+		T operator[](int index)
+		{
+			const uint32_t value = Memory::Execute(AsmBuilder()
+				.mov_reg_imm(REG_EBX, Memory::Variable)
+				.mov_reg_imm(REG_EDI, index)
+				.mov_reg_imm(REG_ESI, BaseAddress)
+				.invoke(0x541960)
+				.mov_mem_reg(Memory::Variable, REG_EAX)
+				.ret()
+			);
+			return T(value);
+		}
+
 		/// @brief 调整容量，使其包含指定数量的元素
 		/// @param count 元素数
-		void resize(int count);
+		void resize(int count)
+		{
+			Memory::Execute(AsmBuilder()
+				.push_imm32(count)
+				.mov_reg_imm(REG_EAX, BaseAddress)
+				.invoke(0x59C2C0)
+				.ret()
+			);
+		}
 	};
+
+	using IntVector = PVZVector<int32_t>;
 
 	/// @brief 键类型与值类型均为字符串的 map。
 	/// @see PVZString

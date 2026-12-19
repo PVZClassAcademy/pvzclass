@@ -574,13 +574,21 @@ namespace PVZ
 		/// @brief 获取该物品的附件
 		/// @return 该物品的附件
 		PVZ::Attachment GetAttachment();
+		/// @brief 收集距离
+		INT_SIMPLE_PROPERTY(CollectionDistance, 0x64);
 		/// @brief 种子卡片的种子类型
 		T_PROPERTY(SeedType::SeedType, ContentCard, __get_ContentCard, __set_ContentCard, 0x68);
+		/// @brief 种子卡片的种子类型
+		T_SIMPLE_PROPERTY(SeedType::SeedType, ImitaterType, 0x6C);
 		/// @brief 获取该掉落物对应的花园盆栽
 		/// @return 该掉落物对应的花园盆栽
 		PVZ::GardenPlant GetGardenPlant();
 		/// @brief 是否有光环视觉效果
 		T_PROPERTY(BOOLEAN, HasHalo, __get_HasHalo, __set_HasHalo, 0xC8);
+		/// @brief 是否落地
+		T_SIMPLE_PROPERTY(bool, HitGround, 0x0CA);
+		/// @brief 对于植物卡牌，放弃选取的次数
+		INT_SIMPLE_PROPERTY(TimesDropped, 0x0CC);
 		/// @brief 识别 ID.
 		INT_READONLY_PROPERTY(Id, __get_Id, 0xD0);
 		READONLY_PROPERTY_BINDING(int, __get_Index, Id & 0xFFFF) Index;
