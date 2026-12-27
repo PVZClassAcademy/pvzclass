@@ -1,4 +1,5 @@
 #pragma once
+#include <climits>
 #include "../../PVZ.h"
 #include "Board.hpp"
 #include "Containers.hpp"
@@ -51,24 +52,19 @@ namespace PVZ
 		/// @param list 待同步的链表
 		/// @param allocator 链表的内存分配器
 		void SyncDataIDList(IntList list, TodAllocator allocator);
-		/// @brief 同步 PVZVector 的元素数量和每个元素的四字节值。
+		/// @brief 同步 PVZVector 的元素数量，非空时将所有四字节值作为一个数据块同步。
 		/// @param vec 待同步的向量
 		template<typename T>
 		void SyncVector(PVZVector<T> vec)
 		{
-			if (this->Reading)
-			{
-				const int cnt = this->SyncInt(0);
-				vec.resize(cnt);
-				for (int i = 0, ptr = vec.First; i < cnt; i++, ptr += 4)
-					this->SyncBytes(ptr, 4);
-			}
-			else
-			{
-				const int cnt = this->SyncInt(vec.size());
-				for (int i = 0, ptr = vec.First; i < cnt; i++, ptr += 4)
-					this->SyncBytes(ptr, 4);
-			}
+			const bool reading = Reading;
+			const int count = SyncInt(reading ? 0 : static_cast<int>(vec.size()));
+			constexpr int elementSize = sizeof(uint32_t);
+
+			if (reading)
+				vec.resize(count);
+			if (count > 0)
+				SyncBytes(vec.First, count * elementSize);
 		}
 	};
 }

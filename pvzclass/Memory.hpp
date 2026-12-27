@@ -213,6 +213,7 @@ namespace PVZ
 		}
 		/// @brief 注入指定的 lib 或 dll 文件。
 		/// @param dllname 注入的链接库的路径
+		/// @warning 切勿在 DllMain() 中调用此函数。
 		/// @return 是否注入成功
 		static bool InjectDll(const char* dllname);
 		/// @brief 获取已注入 dll 指定名称的函数的内存地址
@@ -223,11 +224,10 @@ namespace PVZ
 		/// @param procname 函数名称
 		/// @return 指令执行完毕时，Variable 地址上的数值
 		static int InvokeDllProc(const char* procname);
-		/// @brief 等待PVZ到达更新前
-		/// @note 不适用通过 InitPVZNoLock() 初始化的情况。
+		/// @brief 供外部修改器等待游戏主线程到达更新前的同步点，并暂停游戏更新，直到调用 ResumePVZ()。
+		/// @warning 此函数没有超时机制。
 		static void WaitPVZ();
-		/// @brief 恢复PVZ
-		/// @note 不适用通过 InitPVZNoLock() 初始化的情况。
+		/// @brief 供外部修改器恢复由 WaitPVZ() 暂停的游戏更新。
 		static void ResumePVZ();
 	};
 

@@ -839,7 +839,7 @@
     <ClInclude Include="include\Classes\ReanimatorCache.hpp">
       <Filter>头文件\Classes</Filter>
     </ClInclude>
-    <ClInclude Include="include\Events\LawnAppInitAfterEvent.hpp">
+    <ClInclude Include="include\Events\LawnAppInitEvents.hpp">
       <Filter>头文件\Events</Filter>
     </ClInclude>
     <ClInclude Include="Enums\GriditemState.h">

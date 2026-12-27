@@ -327,7 +327,7 @@
     <ClInclude Include="include\Events\IZLevelStartAfterEvent.hpp" />
     <ClInclude Include="include\Events\IZombieEvents.hpp" />
     <ClInclude Include="include\Events\IZScoreBrainEvent.hpp" />
-    <ClInclude Include="include\Events\LawnAppInitAfterEvent.hpp" />
+    <ClInclude Include="include\Events\LawnAppInitEvents.hpp" />
     <ClInclude Include="include\Events\LawnDialogEvents.hpp" />
     <ClInclude Include="include\Events\LawnmowerStartEvent.hpp" />
     <ClInclude Include="include\Events\LawnmowerUpdateEvent.hpp" />

@@ -33,9 +33,9 @@ namespace PVZEvent
 			BYTE code[] =
 			{
 				PUSH_ESP,
-				CALC_PTR_ESP_V(CALC_ADD, 0x3C),
+				CALC_PTR_ESP_V(CALC_ADD, 0x38),
 				PUSH_ESP,
-				CALC_PTR_ESP_V(CALC_ADD, 0x3C),
+				CALC_PTR_ESP_V(CALC_ADD, 0x40),
 				PUSH_ESP,
 				CALC_PTR_ESP_V(CALC_ADD, 0x3C),
 				PUSH_EBP,

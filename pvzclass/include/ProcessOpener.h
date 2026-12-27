@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include <windows.h>
 /// @brief 用于加载 PVZ 主程序的类。
+/// @note 在游戏进程内运行的 DLL 无需，也不应该使用本类获取游戏进程 ID。
 class ProcessOpener
 {
 public:
