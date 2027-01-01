@@ -22,7 +22,7 @@ namespace PVZEvent
 	class BoardHitResultTooltipEvent : public DLLEvent
 	{
 	public:
-		BoardHitResultTooltipEvent() : BoardHitResultTooltipEvent("GetSeedPacketDrawOffset") {};
+		BoardHitResultTooltipEvent() : BoardHitResultTooltipEvent("onBoardHitResultTooltip") {};
 		BoardHitResultTooltipEvent(const char* str) : BoardHitResultTooltipEvent(PVZ::Memory::GetProcAddress(str)) {};
 		BoardHitResultTooltipEvent(int address)
 		{
@@ -36,11 +36,11 @@ namespace PVZEvent
 				INVOKE(address),
 				ADD_ESP(8),
 
-				POPAD,
 				TEST_AL_AL,
-				JE(7),
-				MOV_ECX(0x40EFBD),
-				JMP_REG32(REG_ECX)
+				JNZ(7), // 使用原版描述时，由 DLLEvent::start 追加的 POPAD 恢复寄存器
+				POPAD,
+				PUSHDWORD(0x40EFBD),
+				RET
 			};
 			start(STRING(code));
 		}
