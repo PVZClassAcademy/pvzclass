@@ -19,7 +19,7 @@ void PVZ::TodParticleSystem::MoveTo(float X, float Y)
 	PVZ::Memory::Execute(AsmBuilder()
 		.push_float(Y)
 		.push_float(X)
-		.mov_reg_imm(REG_ESI, this->BaseAddress)
+		.mov_reg_imm(REG_EDI, this->BaseAddress)
 		.invoke(0x518440)
 		.ret()
 	);
