@@ -440,3 +440,11 @@ inline void AttachmentOverflowGuard(BOOLEAN b = true)
 		PVZ::Memory::WriteArray<BYTE>(0x405587, STRING(code));
 	}
 }
+
+/// @brief 关闭原版防多开的代码，从而允许多开
+/// @note 必须在非常早的时机调用才能生效，因此对外部修改器不适用。
+/// @param b 是否开启此功能
+inline void DisableOnlyOneCopy2Run(bool b = true)
+{
+	MEMMOD_BYTE(0x4518C0, 0x71, 0x75);
+}

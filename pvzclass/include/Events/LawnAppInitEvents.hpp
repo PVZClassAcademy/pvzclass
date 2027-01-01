@@ -23,4 +23,17 @@ namespace PVZEvent
 		LawnAppInitAfterEvent(const char* name) : DLLEventTemplate() { Init(name); };
 		LawnAppInitAfterEvent() : LawnAppInitAfterEvent("onLawnAppInitAfter") {};
 	};
+
+	/// @brief 解析命令参数事件
+	/// @note 每条命令参数都会单独触发一次该事件。
+	/// @note 若只有命令参数名（如 -crash），则命令参数值会是空串
+	/// @param 触发事件的 PVZApp，命令参数名（PVZString 形式），命令参数值（PVZString 形式）
+	/// @return 是否执行原版的命令参数处理流程
+	class HandleCmdLineEvent : public BoolDLLEventTemplate<0x4522E0, 5, 0x45230B, MEM_ESP_ADD(0x28), MEM_ESP_ADD(0x28), REG_ECX>
+	{
+	public:
+		HandleCmdLineEvent(int address) : BoolDLLEventTemplate() { Init(address); };
+		HandleCmdLineEvent(const char* name) : BoolDLLEventTemplate() { Init(name); };
+		HandleCmdLineEvent() : HandleCmdLineEvent("onHandleCmdLine") {};
+	};
 }
